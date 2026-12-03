@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lift Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE premium gym journal with a coach beside you: calm, quick, thumb-friendly
+   IDEA a lifter's logbook chalked at the rack, annotated by a strength coach
+   PICTURE the live workout plus a front/back muscle map that lights up as you train
+   COLOUR night charcoal ground, chalk-white ink, bumper-plate red accent, PR gold
+   TYPE Barlow Condensed for titles and numbers + Barlow text
+   LAYOUT one 680px column, sticky top bar, bottom tab bar; sheets slide up for picker, form guide and report */
+:root{color-scheme:dark;--bg:#0d0e10;--card:#16181b;--card2:#1f2226;--line:#2c3035;--ink:#f3f1ec;--mute:#a0a6ad;--acc:#ff4d3d;--acc2:#ff8072;--gold:#f2c14e;--musc:#3a3f46;--skin:#24282d;--okc:#e8e4da}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,input,select,textarea,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding-top:env(safe-area-inset-top,0px)}
+.brand{display:flex;align-items:center;gap:10px;font:700 28px/1 "Barlow Condensed",sans-serif}
+.plate{width:26px;height:26px;border-radius:50%;background:var(--acc);position:relative;box-shadow:inset 0 -3px 0 #0003}
+.plate::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--bg)}
+.wk{display:flex;gap:16px;text-align:right;font-size:13px;color:var(--mute);line-height:1.2}
+.wk b{display:block;font:700 22px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;font-weight:700;margin:0;line-height:1.05}
+h1{font-size:38px}
+h2{font-size:26px}
+h3{font-size:22px}
+section{padding:20px 0 8px}
+section[hidden],[hidden]{display:none!important}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.field{display:grid;gap:4px;flex:1 1 150px}
+.field label,.lbl{font-size:13px;color:var(--mute);font-weight:500;margin:0}
+input[type=text],input[type=date],input[type=search],select,textarea,.num{background:var(--card2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;font-size:16px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--acc2);outline:none}
+textarea{resize:vertical;min-height:44px;font-size:16px}
+select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a0a6ad' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+input[type=search]{-webkit-appearance:none;appearance:none}
+.wake{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-top:10px;padding:4px 14px 4px 6px;border-radius:999px;border:1px solid var(--line);background:var(--card2);font-size:15px;font-weight:500}
+.wake i{width:34px;height:20px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
+.wake i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.wake[aria-pressed=true] i{background:var(--acc)}
+.wake[aria-pressed=true] i::after{transform:translateX(14px)}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--mute)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.primary:hover:not(:disabled){background:#ff6152}
+.btn.wide{width:100%;font-size:18px;min-height:56px}
+.btn.ghost{background:none;border-color:transparent;color:var(--mute)}
+.btn.ghost:hover{color:var(--ink)}
+.btn.small{min-height:40px;padding:6px 12px;font-size:15px}
+.armed{background:#5a1c17!important;border-color:var(--acc)!important;color:#fff!important}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sub,.muted{color:var(--mute);font-size:15px;margin:4px 0 0}
+.small{font-size:14px}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#2a2312;border:1px solid #5b4a1d;color:#f6e2a8;border-radius:12px;padding:8px 8px 8px 14px;margin:0 0 14px;font-size:15px}
+/* exercise cards */
+.ex{background:linear-gradient(180deg,#1a1c20,var(--card) 80px);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:14px}
+.ex-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mtag{display:block;font-size:13px;color:var(--mute);margin:2px 0 0}
+.warnchip{font-size:13px;color:#f6e2a8;background:#2a2312;border:1px solid #5b4a1d;border-radius:8px;padding:2px 8px}
+.meta{margin:6px 0 4px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 12px}
+.meta .best{color:var(--gold)}
+.tgt{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.aim{margin:6px 0 6px;font-size:14px;color:var(--mute);background:var(--card2);border-radius:10px;padding:8px 10px}
+.aim b{color:var(--ink);font-weight:600}
+.aim small{display:block;font-size:13px;margin-top:2px}
+.ex-hr{display:grid;justify-items:end;gap:6px;flex:none;max-width:52%}
+.swapb{min-height:38px;padding:4px 12px}
+.pk-n{display:block}
+.tier{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 5px;margin-right:6px;border-radius:6px;font:700 13px/1 Barlow,sans-serif;vertical-align:2px;background:var(--card2);color:var(--mute);border:1px solid var(--line)}
+.tier.t-S{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.tier.t-A{background:#3a1714;color:#ffd3cd;border-color:#5a2722}
+.tier.t-D{color:#d9a3a0}
+.ex-h h3 .tier,.rec h3 .tier{vertical-align:4px;margin-left:2px}
+.tier.big{min-width:44px;height:44px;font-size:24px;border-radius:12px;margin:0}
+.rating{display:flex;gap:12px;align-items:center;background:var(--card2);border-radius:12px;padding:10px 12px;margin:8px 0}
+.rating b{display:block}
+.rating small{display:block;color:var(--mute);font-size:14px}
+.lib-i .tnote{display:block;color:#c9c4b8;margin-top:2px}
+.prog{border-color:#4a3d1f}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+label.btn{display:inline-flex;align-items:center;cursor:pointer}
+.due{display:grid;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:16px}
+.due span{color:var(--mute);font-size:15px}
+.due.on{border-color:#5b4a1d;background:#2a2312}
+.due.on b{color:var(--gold)}
+.cmpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cmpgrid figure{margin:0;display:grid;gap:6px}
+.cmpgrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:var(--card2)}
+.cmpgrid select{font-size:16px;min-height:40px;padding:4px 30px 4px 10px}
+.aiout{white-space:pre-wrap;margin:12px 0 0;color:#e2ddd2;font-size:15px;line-height:1.5}
+.aiout:empty{display:none}
+.wkh{font-size:20px;margin:18px 0 8px}
+.wkh small{font:500 14px Barlow,sans-serif;color:var(--mute)}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.phcard{display:grid;gap:6px;padding:0;border:0;background:none;text-align:left}
+.phcard img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.phcard span{font-size:14px;font-weight:600}
+.phcard small{display:block;color:var(--mute);font-weight:400}
+.pvimg{width:100%;max-height:60svh;object-fit:contain;border-radius:12px;background:#000;display:block;margin:4px 0 8px}
+.tips{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.tips summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;list-style:none}
+.tips ul{margin:0 0 12px;padding-left:20px;color:#d9d5cc}
+.pumpcta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;padding:14px;border-radius:14px;background:#2b1715;border:1px solid #5a2722}
+.pumpcta small{display:block;color:var(--mute)}
+.pk-r{display:block;font-size:13px;color:var(--acc2);margin-top:1px}
+.tgt b{color:var(--ink);font-weight:600}
+.wub{margin:0 0 10px;padding:10px;border-radius:12px;background:#f2c14e0a;border:1px dashed #5b4a1d;display:grid;gap:6px}
+.wul{margin:0;font-size:13px;color:var(--mute)}
+.wul b{color:var(--gold);font-weight:600;font-size:14px}
+.sn.w{background:#2a2312;color:var(--gold);font-size:15px}
+.wset .num{font-size:19px;color:#e9dcb4}
+.wck{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:700;font-size:17px}
+.wdone .wck{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.wdone .num{opacity:.55}
+.wuhint{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.wub .wuhint{margin:2px 0 0}
+.hw li .wline{font-size:14px;color:#c9b98a}
+.sets{display:grid;gap:6px}
+.set,.sh{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 76px 40px;gap:8px;align-items:center}
+.sh{font-size:13px;color:var(--mute);text-align:center}
+.sn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font:700 17px/1 "Barlow Condensed",sans-serif;color:var(--mute)}
+.set.pr .sn{background:var(--gold);color:#1a1405}
+.set.pr .num{border-color:#8a6d22}
+.num{text-align:center;font:600 21px/1 "Barlow Condensed",sans-serif;padding:6px 4px}
+.num::placeholder{color:#5d636a;font-weight:600}
+.set select{padding:6px 18px 6px 6px;text-align:center;text-align-last:center;font:600 18px/1 "Barlow Condensed",sans-serif;background-position:right 6px center}
+.fb{margin:2px 0 4px 42px;font-size:13px;color:var(--mute);min-height:0}
+.fb:empty{display:none}
+.fb.up{color:var(--okc)}
+.fb.up::before{content:"↑ ";color:var(--acc2)}
+.fb.gold{color:var(--gold)}
+.fb.gold::before{content:"★ "}
+.fb.down{color:#d9a3a0}
+.x{width:40px;height:40px;border-radius:10px;border:0;background:none;color:var(--mute);font-size:22px}
+.x:hover{color:var(--acc2);background:var(--card2)}
+.ex-b{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 10px}
+.ex-b .sp{flex:1}
+details.form{background:var(--card2);border-radius:12px;padding:0 12px;margin-bottom:10px}
+details.form summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;list-style:none;white-space:nowrap}
+details summary::-webkit-details-marker{display:none}
+details.form summary span{flex:1;min-width:0;color:var(--mute);font-weight:400;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+details.form summary::after{content:"+";margin-left:auto;color:var(--mute);font-size:20px}
+details.form[open] summary::after{content:"–"}
+details.form[open]{padding-bottom:12px}
+.cues{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.cues span{background:#2b1715;color:#ffd3cd;border:1px solid #5a2722;border-radius:999px;padding:3px 12px;font-weight:600;font-size:15px}
+.cues.big span{font-size:17px;padding:5px 14px}
+.watch{font-size:14px;color:var(--mute);margin:0 0 10px}
+.watch b{color:var(--ink);font-weight:600}
+.empty{text-align:center;color:var(--mute);padding:32px 16px;border:1px dashed var(--line);border-radius:16px;margin-top:14px}
+.empty b{display:block;color:var(--ink);font:700 24px/1.1 "Barlow Condensed",sans-serif;margin-bottom:6px}
+.addex{margin-top:14px;width:100%;min-height:58px;border-radius:14px;border:2px dashed #4a3a38;background:#1a1312;color:var(--acc2);font-weight:600;font-size:18px}
+.addex:hover{border-color:var(--acc)}
+.totals{display:flex;justify-content:space-between;color:var(--mute);font-size:15px;margin:18px 2px 10px}
+.totals b{color:var(--ink);font:700 19px "Barlow Condensed",sans-serif}
+.mode{font-size:13px;color:var(--mute);text-align:center;margin:18px 0 0}
+/* warm-up */
+#warmup{margin-top:16px}
+details.wu{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 14px}
+details.wu summary{cursor:pointer;list-style:none;display:grid;gap:8px;padding:14px 0}
+details.wu summary h2{font-size:22px}
+details.wu summary small{color:var(--mute);font-size:14px}
+.bar{height:6px;border-radius:6px;background:var(--card2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .3s}
+details.wu ul{list-style:none;margin:0;padding:0}
+.wi{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.wi b{font-weight:600}
+.wi .tg{color:var(--acc2);font-size:14px;white-space:nowrap}
+.wi small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.wi.done b,.wi.skipped b{color:var(--mute)}
+.wi.skipped b{text-decoration:line-through}
+.wi .ck{width:36px;height:36px;border-radius:10px;border:2px solid var(--line);background:none;color:transparent;font-weight:700}
+.wi.done .ck{background:var(--acc);border-color:var(--acc);color:#fff}
+.wu-h{padding:12px 0 4px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+details.wu .row{padding:6px 0 10px}
+.wu-off{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 4px 4px 14px}
+/* coach */
+.coach{margin-top:18px;border-radius:20px;padding:16px;background:radial-gradient(120% 80% at 100% 0,#3a1512 0,transparent 60%),var(--card);border:1px solid #4a2420}
+.coach-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.coach-h h2{font-size:28px}
+.day{font-size:13px;font-weight:600;color:#ffd3cd;background:#3a1714;border:1px solid #5a2722;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.headline{font-size:17px;margin:8px 0 12px;line-height:1.45}
+.coach-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px;align-items:start}
+.lists .lbl{margin-top:8px}
+.lists .lbl:first-child{margin-top:0}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.chips2 span{display:inline-flex;align-items:center;gap:5px;font-size:14px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+.chips2 span b{font:700 15px "Barlow Condensed",sans-serif}
+.chips2 i{width:10px;height:10px;border-radius:3px;background:var(--acc)}
+.chips2 i.s{background:repeating-linear-gradient(45deg,var(--acc) 0 2px,var(--musc) 2px 4px)}
+.chips2 .ok{border-color:#5a2722}
+.chips2 .nd{border-style:dashed}
+.chips2 .rc small{color:var(--gold)}
+.rec{margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px}
+.rec h3{font-size:30px;margin-top:2px}
+.rec .why{font-size:15px;margin:8px 0 12px;color:#d9d5cc}
+.rec .why b{color:var(--ink)}
+.alt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.alt b{font-weight:600}
+.alt small{color:var(--mute)}
+.heads{margin-top:12px;font-size:14px;color:#e9dcb4}
+.heads p{margin:4px 0}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.quick .btn{display:grid;gap:2px;padding:10px 8px;min-height:64px;text-align:center}
+.quick small{color:var(--mute);font-weight:400;font-size:13px}
+/* muscle map */
+.mapwrap{display:grid;justify-items:center}
+.map{width:100%;max-width:300px;height:auto;display:block}
+.map .sil{fill:var(--skin)}
+.map [data-m]{stroke:var(--bg);stroke-width:1.2;cursor:pointer;transition:opacity .15s}
+.map [data-m]:hover{opacity:.85}
+.map [data-m].sel{stroke:var(--ink);stroke-width:1.6}
+.map .ln{fill:none;stroke:var(--bg);stroke-width:1.2}
+.mapfoot{display:flex;justify-content:space-around;width:100%;max-width:300px;font-size:12px;color:var(--mute);margin-top:-2px}
+.mapcap{margin:6px 0 0;font-size:13px;color:var(--mute);text-align:center;min-height:2.6em}
+/* history */
+.month{font:600 15px Barlow,sans-serif;color:var(--mute);margin:22px 0 4px}
+.hw{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+.hw-h{display:flex;justify-content:space-between;gap:12px}
+.hw-h small{display:block;color:var(--mute);font-size:14px}
+.vol{text-align:right;font:700 22px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.vol small{font:500 13px Barlow,sans-serif}
+.hw ul{list-style:none;margin:10px 0 8px;padding:0;display:grid;gap:6px}
+.hw li{display:grid;border-top:1px solid var(--line);padding-top:6px}
+.hw li .n{font-weight:600}
+.hw li .s{color:var(--mute);font-size:15px}
+.hw li .note{font-size:14px;color:#c9c4b8;font-style:italic}
+.badge{display:inline-block;margin-left:6px;padding:0 7px;border-radius:6px;background:var(--gold);color:#1a1405;font:700 13px/20px Barlow,sans-serif;vertical-align:2px}
+/* progress */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:18px}
+.wknav{display:flex;align-items:center;gap:6px}
+.wknav .btn{width:44px;padding:0}
+.wkgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px;align-items:start;margin-top:10px}
+.vr{display:grid;grid-template-columns:86px minmax(0,1fr) 58px 66px;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.vn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt{position:relative;height:10px;background:var(--card2);border-radius:5px;overflow:hidden}
+.vt .band{position:absolute;top:0;bottom:0;background:#ffffff14;border-left:1px solid #ffffff30;border-right:1px solid #ffffff30}
+.vt i{position:absolute;left:0;top:0;bottom:0;background:#8a5e59;border-radius:5px}
+.vt i.ok{background:var(--acc)}
+.vt i.hi{background:var(--gold)}
+.vv{text-align:right;white-space:nowrap;font:700 16px "Barlow Condensed",sans-serif}
+.vv small{font:500 12px Barlow,sans-serif;color:var(--mute)}
+.vs{font-size:12px;color:var(--mute);white-space:nowrap}
+.vs.ontarget{color:var(--okc)}
+.vs.high{color:var(--gold)}
+.vs.low{color:#d9a3a0}
+.vkey{font-size:13px;color:var(--mute);margin:8px 0 0}
+.hist{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:130px;margin-top:10px}
+.hb{display:grid;grid-template-rows:18px 1fr 18px;height:100%;text-align:center;font-size:12px;color:var(--mute)}
+.hb i{align-self:end;display:block;background:#5a2a26;border-radius:6px 6px 2px 2px;min-height:2px}
+.hb.cur i{background:var(--acc)}
+.hv{color:var(--ink);font-weight:600}
+.hl{white-space:nowrap;overflow:hidden}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:14px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tile b{display:block;font:700 clamp(24px,7vw,30px)/1.05 "Barlow Condensed",sans-serif;white-space:nowrap}
+.tile.g b{color:var(--gold)}
+.tile small{color:var(--mute);font-size:13px}
+.fig{position:relative;min-height:260px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#chart text{font:500 13px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:8px 2px 0;flex-wrap:wrap}
+.legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px;background:var(--acc)}
+.legend i.d{background:repeating-linear-gradient(90deg,var(--mute) 0 4px,transparent 4px 7px)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:500;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap}
+td.upc{color:var(--okc)}
+td.dnc{color:#d9a3a0}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--card)}
+/* library */
+.lib-i{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.lib-i b{display:block;font-weight:600;font-size:17px}
+.lib-i small{color:var(--mute);font-size:13px}
+.lib-i .cue1{flex:none;font-size:13px;color:#ffd3cd;background:#2b1715;border-radius:999px;padding:2px 10px;max-width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gd-top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:start;margin:10px 0 6px}
+#gd-body details{border-top:1px solid var(--line);padding:2px 0}
+#gd-body details summary{cursor:pointer;min-height:46px;display:flex;align-items:center;font-weight:600;font-size:17px;list-style:none}
+#gd-body details summary::after{content:"+";margin-left:auto;color:var(--mute);font-size:20px}
+#gd-body details[open] summary::after{content:"–"}
+#gd-body details p,#gd-body details ol,#gd-body details ul{margin:0 0 12px;color:#d9d5cc}
+#gd-body ol,#gd-body ul{padding-left:22px}
+#gd-body li{margin:4px 0}
+/* routines */
+.rt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.rt p{margin:6px 0 12px;color:var(--mute);font-size:15px}
+.chips{display:flex;gap:8px;padding:2px 0 10px}
+.chip{flex:none;min-height:38px;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);font-size:15px;font-weight:500}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rlist{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rlist span{display:inline-flex;align-items:center;gap:2px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px 2px 2px 12px;font-size:15px}
+.rlist .x{width:34px;height:34px;font-size:18px}
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:20;background:#000b;display:flex;align-items:flex-end;justify-content:center}
+.sheet-in{background:var(--card);width:100%;max-width:680px;height:min(90svh,820px);border-radius:22px 22px 0 0;border:1px solid var(--line);display:flex;flex-direction:column;padding:14px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.sheet-top{display:flex;gap:8px;align-items:center}
+.sheet-top h2{flex:1}
+.sheet-body{flex:1;overflow-y:auto;margin:0 -16px;padding:0 16px 10px;overscroll-behavior:contain}
+.pk-q{margin:10px 0}
+.pk-list{flex:1;overflow-y:auto;margin:0 -16px;padding:0 16px;overscroll-behavior:contain}
+.pk-g{font:600 14px Barlow,sans-serif;color:var(--mute);margin:14px 0 4px;position:sticky;top:0;background:var(--card);padding:4px 0;z-index:1}
+.pk-i{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:50px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:17px}
+.pk-i small{color:var(--mute);font-size:13px;margin-left:8px}
+.pk-i .ck{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;color:transparent;font-weight:700}
+.pk-i.on .ck{background:var(--acc);border-color:var(--acc);color:#fff}
+.pk-i .ck.sw{color:var(--acc2);border-color:#5a2722}
+.pk-i.add{color:var(--acc2);font-weight:600}
+.sheet-foot{padding-top:12px}
+.rp-t{font-size:34px;margin:2px 0 4px}
+.rh{font-size:21px;margin:20px 0 6px}
+.rl{margin:0;padding-left:20px;color:#d9d5cc}
+.rl li{margin:5px 0}
+.rl.good li::marker{color:var(--gold)}
+/* tabs, toast */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#121416;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:0 4px}
+.tab{display:grid;justify-items:center;gap:2px;min-height:64px;padding:8px 0;border:0;background:none;color:var(--mute);font-size:12px;font-weight:500;white-space:nowrap}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--ink)}
+.tab.on svg{stroke:var(--acc)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;z-index:30;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;max-width:calc(100% - 32px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.gold{background:var(--gold);color:#1a1405}
+@media(prefers-reduced-motion:reduce){.toast,.bar i,.map [data-m],.wake i,.wake i::after{transition:none}}
+@media(max-width:600px){h1{font-size:32px}table{font-size:14px}th,td{padding:7px 4px}.set,.sh{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 66px 36px;gap:6px}.sn{width:30px;height:30px}.x{width:36px}.fb{margin-left:36px}.wkgrid,.gd-top{grid-template-columns:minmax(0,1fr)}.map{max-width:260px}.vr{grid-template-columns:78px minmax(0,1fr) 50px 60px;gap:6px}.wk{gap:10px}}
+@media(max-width:430px){.coach-grid{grid-template-columns:minmax(0,1fr)}.quick{grid-template-columns:minmax(0,1fr)}.rec h3{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="plate" aria-hidden="true"></span>Lift Log</div>
+  <div class="wk"><div><b id="wk-n">0</b>workouts</div><div><b id="wk-s">0</b>sets this week</div></div>
+</div></header>
+
+<main class="wrap">
+  <section id="t-log">
+    <div id="editing" class="banner" hidden><span>Editing the workout from <b id="ed-date"></b></span><button class="btn small ghost" id="ed-cancel" type="button">Cancel edit</button></div>
+    <div class="row">
+      <div class="field"><label for="d-date">Date</label><input type="date" id="d-date"></div>
+      <div class="field" style="flex-basis:200px"><label for="d-name">Workout name (optional)</label><input type="text" id="d-name" placeholder="e.g. Push day" autocomplete="off"></div>
+    </div>
+    <button class="wake" id="wake" type="button" aria-pressed="false" hidden><i aria-hidden="true"></i>Keep screen on while logging</button>
+    <div id="warmup" hidden></div>
+    <div id="exlist"><p class="empty">Loading your log…</p></div>
+    <button class="addex" id="addex" type="button">+ Add exercise</button>
+    <section class="coach" id="coach" aria-live="polite"></section>
+    <div class="totals"><span><b id="tot-sets">0</b> sets</span><span><b id="tot-vol">0 kg</b> volume</span></div>
+    <button class="btn primary wide" id="save" type="button" disabled>Finish workout</button>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small" id="asroutine" type="button" style="flex:1">Save as routine</button>
+      <button class="btn small" id="clear" type="button" style="flex:1">Clear</button>
+    </div>
+    <p class="mode" id="mode"></p>
+  </section>
+
+  <section id="t-hist" hidden>
+    <div class="head"><div><h1>History</h1><p class="sub" id="h-sub"></p></div></div>
+    <div id="hlist"></div>
+  </section>
+
+  <section id="t-prog" hidden>
+    <div class="head"><div><h1>Progress</h1><p class="sub">Muscle volume by week, then your lifts over time.</p></div></div>
+    <div class="panel">
+      <div class="head" style="margin:0"><div><h2>Weekly muscle volume</h2><p class="sub" id="wk-range"></p></div>
+        <div class="wknav"><button class="btn" id="wk-prev" type="button" aria-label="Previous week">‹</button><b id="wk-label" style="min-width:86px;text-align:center"></b><button class="btn" id="wk-next" type="button" aria-label="Next week">›</button></div></div>
+      <div class="wkgrid"><div id="wk-map"></div><div><div id="wk-rows"></div><p class="vkey">Big number = direct working sets, small = indirect (counted as half). Shaded band = typical weekly target.</p></div></div>
+      <h3 style="margin-top:16px">Working sets per week</h3>
+      <div class="hist" id="wk-hist"></div>
+    </div>
+    <div id="p-body">
+      <h2 style="margin-bottom:10px">Exercise progress</h2>
+      <div class="field"><label for="p-ex">Exercise</label><select id="p-ex"></select></div>
+      <div class="tiles" id="p-tiles"></div>
+      <div class="fig"><svg id="chart" role="img" aria-label="Progress chart"></svg></div>
+      <div class="legend"><span><i></i>Heaviest set (kg)</span><span><i class="d"></i>Estimated 1RM (kg)</span></div>
+      <h2 style="margin-top:26px">Sessions</h2>
+      <div class="scroll"><table><thead><tr><th>Date</th><th>Sets</th><th class="r">Best</th><th class="r">Volume</th></tr></thead><tbody id="p-sess"></tbody></table></div>
+      <h2 style="margin-top:26px">All personal records</h2>
+      <p class="sub">Tap a row to see its chart.</p>
+      <div class="scroll"><table><thead><tr><th>Exercise</th><th class="r">Heaviest</th><th class="r">Est. 1RM</th></tr></thead><tbody id="p-rec"></tbody></table></div>
+    </div>
+    <div id="p-empty" class="empty" hidden><b>No lifts yet</b>Save a workout and your progress and records show up here.</div>
+  </section>
+
+  <section id="t-lib" hidden>
+    <div class="head"><div><h1>Form library</h1><p class="sub">Technique, cues, muscles and a muscle-growth rating (S best → D) for every exercise. Best-rated exercises are listed first.</p></div></div>
+    <input type="search" id="lib-q" placeholder="Search by exercise or muscle" autocomplete="off" aria-label="Search the form library">
+    <div class="chips scroll" id="lib-g" style="margin-top:10px"></div>
+    <div id="lib-list"></div>
+  </section>
+
+  <section id="t-pump" hidden>
+    <div class="head"><div><h1>Pump photos</h1><p class="sub">One photo right after training, every week. Stored privately in your account: even though this page's link is public, nobody else can see them.</p></div>
+      <label class="btn primary" for="ph-file">+ Add photo</label></div>
+    <input type="file" id="ph-file" accept="image/*" class="vh">
+    <div id="ph-due"></div>
+    <div id="ph-compare"></div>
+    <div id="ph-list"></div>
+    <details class="tips"><summary>How to take photos you can compare</summary><ul>
+      <li>Take it within 10 minutes of finishing, while the pump is there.</li>
+      <li>Same spot, same light, same distance and camera height every week.</li>
+      <li>Same poses: relaxed front, back and side, plus a flexed shot if you like.</li>
+      <li>Judge month to month, not day to day. Pump, food and water change a lot within a week.</li></ul></details>
+  </section>
+
+  <section id="t-rout" hidden>
+    <div class="head"><div><h1>Routines</h1><p class="sub">Save a plan once, start it in one tap. The warm-up adapts to it.</p></div><button class="btn primary" id="r-new" type="button">New routine</button></div>
+    <div id="r-edit" class="rt" hidden>
+      <div class="field"><label for="r-name">Routine name</label><input type="text" id="r-name" placeholder="e.g. Pull day" autocomplete="off"></div>
+      <div class="rlist" id="r-exs"></div>
+      <div class="row"><button class="btn small" id="r-add" type="button">+ Add exercises</button><span style="flex:1"></span><button class="btn small ghost" id="r-cancel" type="button">Cancel</button><button class="btn small primary" id="r-save" type="button">Save routine</button></div>
+    </div>
+    <div id="rlist"></div>
+    <h2 style="margin-top:28px">Research-based programs</h2>
+    <p class="sub">Built from the exercises ranked best for muscle growth in Jeff Nippard's tier lists, plus ab rankings by Jeremy Ethier and Dr. Milo Wolf. Letters show each exercise's rating.</p>
+    <div id="plist"></div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+  <button class="tab on" data-tab="log" type="button"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>Log</button>
+  <button class="tab" data-tab="hist" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History</button>
+  <button class="tab" data-tab="prog" type="button"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-4 3 3 5-6"/></svg>Progress</button>
+  <button class="tab" data-tab="lib" type="button"><svg viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg>Form</button>
+  <button class="tab" data-tab="pump" type="button"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Pump</button>
+  <button class="tab" data-tab="rout" type="button"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Routines</button>
+</div></nav>
+
+<div id="picker" class="sheet" hidden>
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="pk-title">
+    <div class="sheet-top"><h2 id="pk-title">Choose exercises</h2><button class="btn small ghost" id="pk-close" type="button">Cancel</button></div>
+    <input type="search" id="pk-q" class="pk-q" placeholder="Search exercises" autocomplete="off" aria-label="Search exercises">
+    <div class="chips scroll" id="pk-groups"></div>
+    <div class="pk-list" id="pk-list"></div>
+    <div class="sheet-foot"><button class="btn primary wide" id="pk-add" type="button" disabled>Select exercises</button></div>
+  </div>
+</div>
+<div id="guide" class="sheet" hidden>
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="gd-title">
+    <div class="sheet-top"><h2 id="gd-title">Form check</h2><button class="btn small ghost" id="gd-close" type="button">Close</button></div>
+    <div class="sheet-body" id="gd-body"></div>
+    <div class="sheet-foot"><button class="btn primary wide" id="gd-add" type="button" hidden>Add to workout</button></div>
+  </div>
+</div>
+<div id="report" class="sheet" hidden>
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-label="Coach report">
+    <div class="sheet-top"><h2>Coach report</h2><button class="btn small ghost" id="rp-close" type="button">Done</button></div>
+    <div class="sheet-body" id="rp-body"></div>
+  </div>
+</div>
+<div id="phadd" class="sheet" hidden>
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="pa-title">
+    <div class="sheet-top"><h2 id="pa-title">New pump photo</h2><button class="btn small ghost" id="pa-close" type="button">Cancel</button></div>
+    <div class="sheet-body">
+      <img id="pa-img" class="pvimg" alt="Preview of your new photo">
+      <p class="muted small" id="pa-w"></p>
+      <div class="row"><div class="field"><label for="pa-date">Date</label><input type="date" id="pa-date"></div><div class="field"><label for="pa-pose">Pose</label><select id="pa-pose"></select></div></div>
+      <div class="field" style="margin-top:10px"><label for="pa-note">Note (optional)</label><input type="text" id="pa-note" placeholder="e.g. after push day, morning light" autocomplete="off"></div>
+    </div>
+    <div class="sheet-foot"><button class="btn primary wide" id="pa-save" type="button">Save photo</button></div>
+  </div>
+</div>
+<div id="phview" class="sheet" hidden>
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="pv-title">
+    <div class="sheet-top"><h2 id="pv-title">Photo</h2><button class="btn small ghost" id="pv-close" type="button">Close</button></div>
+    <div class="sheet-body" id="pv-body"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thali Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday food diary with a quiet nutrition coach: clean, calm, quick to log
+   IDEA a steel thali seen from above: one ring for protein, small katoris for the rest
+   PICTURE the protein ring filling toward the day's goal, with the other nutrients as small bowls beside it
+   COLOUR night charcoal ground, saffron for protein, curry-leaf green for fibre, wheat for carbs, chilli for fat
+   TYPE Barlow Condensed for numbers and titles + Barlow text (same family as Lift Log)
+   LAYOUT one 640px column: date bar, the day card, what-to-eat-next, meals; add-food sheet slides up */
+:root{color-scheme:dark;--bg:#0e0f11;--card:#17191c;--card2:#202328;--line:#2c3035;--ink:#f4f1ea;--mute:#a0a6ad;--pro:#ff9f1c;--fib:#7bc67b;--carb:#e2cf9f;--fat:#ef6a4f;--kcal:#f4f1ea;--ok:#7bc67b}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--pro);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;font-weight:700;margin:0;line-height:1.05}
+h1{font-size:34px}
+h2{font-size:24px}
+h3{font-size:20px}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding-top:env(safe-area-inset-top,0px)}
+.brand{display:flex;align-items:center;gap:10px;font:700 26px/1 "Barlow Condensed",sans-serif}
+.thali{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--bg) 0 5px,transparent 5.5px),conic-gradient(var(--pro) 0 40%,var(--fib) 0 60%,var(--carb) 0 85%,var(--fat) 0);box-shadow:0 0 0 2px #3a3e44}
+.datenav{display:flex;align-items:center;gap:2px}
+.datenav b{min-width:96px;text-align:center;font-weight:600;font-size:15px}
+.icon{width:40px;height:40px;border-radius:10px;border:0;background:none;color:var(--mute);font-size:22px}
+.icon:hover:not(:disabled){background:var(--card2);color:var(--ink)}
+section{padding:16px 0 8px}
+.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--mute)}
+.btn.primary{background:var(--pro);border-color:var(--pro);color:#1d1203}
+.btn.primary:hover:not(:disabled){background:#ffb04a}
+.btn.ghost{background:none;border-color:transparent;color:var(--mute)}
+.btn.small{min-height:38px;padding:4px 12px;font-size:15px}
+.btn.wide{width:100%;min-height:54px;font-size:18px}
+.armed{background:#5a1c17!important;border-color:var(--fat)!important;color:#fff!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+/* day hero */
+.hero{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .c b{font:700 40px/1 "Barlow Condensed",sans-serif}
+.ring .c small{color:var(--mute);font-size:14px}
+.ring.done .c b{color:var(--ok)}
+.pstat{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.pstat.ok{color:var(--ok)}
+.psub{color:var(--mute);font-size:15px;margin:0 0 12px}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.bar .t{height:8px;border-radius:6px;background:var(--card2);overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:6px}
+.bar .v{white-space:nowrap;color:var(--mute);font-size:13px}
+.bar .v b{color:var(--ink);font-weight:600;font-size:14px}
+.over .t i{background:repeating-linear-gradient(45deg,var(--fat) 0 4px,#b7412c 4px 8px)!important}
+/* suggestions */
+.next{margin-top:14px}
+.next h2{font-size:22px;margin-bottom:2px}
+.gap{margin-top:12px}
+.gap>p{margin:0 0 8px;font-size:15px}
+.gap>p b{font-weight:600}
+.sug{display:grid;gap:6px}
+.si{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card2);border-radius:12px;padding:8px 8px 8px 12px}
+.si b{font-weight:600}
+.si small{display:block;color:var(--mute);font-size:13px}
+.si .amt{font:700 17px "Barlow Condensed",sans-serif;white-space:nowrap}
+.si .amt.p{color:var(--pro)}
+.si .amt.f{color:var(--fib)}
+.si .add{display:flex;align-items:center;gap:8px}
+.plus{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1}
+.plus:hover{border-color:var(--pro);color:var(--pro)}
+.lbl2{font-size:13px;color:var(--mute);margin:10px 0 4px}
+.tip{margin:10px 0 0;font-size:14px;color:#e6d9b8;background:#2a2312;border:1px solid #5b4a1d;border-radius:12px;padding:8px 12px}
+.good{display:flex;gap:10px;align-items:center;color:var(--ok);font-weight:600}
+/* meals */
+.meal{margin-top:14px}
+.mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.mh small{color:var(--mute);font-size:14px}
+.mh small b{color:var(--pro);font-weight:600}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:10px 2px;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.it:first-of-type{border-top:0}
+.it b{font-weight:600}
+.it small{display:block;color:var(--mute);font-size:13px}
+.it .n{text-align:right;white-space:nowrap}
+.it .n b{color:var(--pro);font-family:"Barlow Condensed",sans-serif;font-size:18px}
+.it .n small{font-size:12px}
+.mph{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 6px}
+.mph img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.emptym{color:var(--mute);font-size:14px;padding:4px 2px 6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.fabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;gap:10px}
+.fab,.cam{min-height:54px;padding:0 22px;border-radius:999px;border:0;font-weight:700;font-size:17px;box-shadow:0 8px 24px #0009;white-space:nowrap}
+.fab{background:var(--pro);color:#1d1203}
+.cam{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg)}
+.cam svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.phb{padding:0;border:0;background:none;border-radius:10px}
+.lowc{color:#f6c06a}
+.pdh{font-size:19px;margin:18px 0 8px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pcard{display:grid;gap:6px;padding:0;border:0;background:none;text-align:left}
+.pcard img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+.pcard b{display:block;font-weight:600}
+.pcard small{color:var(--mute);font-size:13px}
+.pcimg{width:100%;max-height:46svh;object-fit:contain;border-radius:14px;background:#000;display:block;margin:6px 0 10px}
+.ptot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ptot div{background:var(--card2);border-radius:12px;padding:10px}
+.ptot b{display:block;font:700 24px/1 "Barlow Condensed",sans-serif}
+.ptot b.p{color:var(--pro)}
+.ptot small{color:var(--mute);font-size:13px}
+.pit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pit b{font-weight:600}
+.pit small{display:block;color:var(--mute);font-size:13px}
+.pit .n{text-align:right;white-space:nowrap;font:700 17px "Barlow Condensed",sans-serif}
+.pit .n small{font:400 12.5px Barlow,sans-serif}
+.empty{text-align:center;color:var(--mute);padding:30px 16px;border:1px dashed var(--line);border-radius:16px;margin-top:14px}
+.empty b{display:block;color:var(--ink);font:700 22px/1.1 "Barlow Condensed",sans-serif;margin-bottom:6px}
+.bigsnap{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;margin-top:12px;border-radius:16px;border:2px dashed #5c3d12;background:#1d160d;color:var(--pro);font-weight:700;font-size:18px}
+.bigsnap svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+/* history */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tile b{display:block;font:700 28px/1.05 "Barlow Condensed",sans-serif}
+.tile small{color:var(--mute);font-size:13px}
+.tile.p b{color:var(--pro)}
+.hrow{display:grid;grid-template-columns:72px minmax(0,1fr) 70px;gap:10px;align-items:center;width:100%;padding:8px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:14px}
+.hrow .t{position:relative;height:12px;background:var(--card2);border-radius:6px;overflow:hidden}
+.hrow .t i{position:absolute;left:0;top:0;bottom:0;background:#7a5420;border-radius:6px}
+.hrow .t i.ok{background:var(--pro)}
+.hrow .t em{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.6}
+.hrow .v{text-align:right;white-space:nowrap}
+.hrow .v b{font-weight:600}
+.hrow .v.ok b{color:var(--ok)}
+/* settings */
+.form{display:grid;gap:12px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.field{display:grid;gap:4px}
+.field label,.lbl{font-size:13px;color:var(--mute);font-weight:500}
+input[type=text],input[type=number],input[type=search],input[type=date],select,textarea{background:var(--card2);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:8px 12px;font-size:16px;width:100%;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a0a6ad' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+input:focus,select:focus,textarea:focus{border-color:var(--pro);outline:none}
+textarea{resize:vertical;min-height:96px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--pro)}
+.targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px;margin-top:4px}
+.targets div{background:var(--card2);border-radius:12px;padding:10px}
+.targets b{display:block;font:700 24px/1 "Barlow Condensed",sans-serif}
+.targets small{color:var(--mute);font-size:13px}
+.note{font-size:14px;color:var(--mute);margin:4px 0 0}
+.intro{background:#2a1c0a;border:1px solid #5c3d12;border-radius:16px;padding:14px;margin-bottom:14px}
+.intro b{color:var(--pro)}
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:20;background:#000b;display:flex;align-items:flex-end;justify-content:center}
+.sheet-in{background:var(--card);width:100%;max-width:640px;height:min(92svh,860px);border-radius:22px 22px 0 0;border:1px solid var(--line);display:flex;flex-direction:column;padding:14px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.sheet-in.short{height:auto;max-height:80svh}
+.sheet-top{display:flex;gap:8px;align-items:center}
+.sheet-top h2{flex:1}
+.sheet-top select{width:auto;min-height:40px;font-weight:600}
+.body{flex:1;overflow-y:auto;margin:0 -16px;padding:0 16px 8px;overscroll-behavior:contain}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--card2);border-radius:12px;padding:4px;margin:12px 0}
+.seg button{min-height:40px;border:0;border-radius:9px;background:none;font-weight:600;color:var(--mute)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+.chip{flex:none;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);font-size:14px;font-weight:500}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:54px;padding:6px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.fi b{font-weight:600}
+.fi small{display:block;color:var(--mute);font-size:13px}
+.fi .pp{font:700 16px "Barlow Condensed",sans-serif;color:var(--pro);white-space:nowrap}
+.fi.in{background:#2a1c0a}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;border-radius:5px;margin-left:6px;vertical-align:2px;background:#3a1714;color:#ffc4b6}
+.tag.e{background:#2a2312;color:#f6e2a8}
+.photo{display:grid;place-items:center;gap:8px;min-height:170px;border:2px dashed #5c3d12;border-radius:16px;background:#1d160d;color:var(--pro);font-weight:600;cursor:pointer;text-align:center;padding:12px}
+.photo img{max-width:100%;max-height:240px;border-radius:12px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.status{font-size:14px;color:var(--mute);margin:8px 0 0;white-space:pre-wrap}
+.basket{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.bi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.bi b{font-weight:600;font-size:15px}
+.bi small{display:block;color:var(--mute);font-size:12.5px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-size:18px}
+.step span{min-width:34px;text-align:center;font:700 17px "Barlow Condensed",sans-serif}
+.btot{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute);margin:8px 0}
+.btot b{color:var(--ink)}
+.btot .p{color:var(--pro)}
+/* tabs, toast */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#121416;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tab{display:grid;justify-items:center;gap:2px;min-height:62px;padding:8px 2px;border:0;background:none;color:var(--mute);font-size:13px;font-weight:500}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--ink)}
+.tab.on svg{stroke:var(--pro)}
+.toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;z-index:30;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;max-width:calc(100% - 32px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.ok{background:var(--ok);color:#0b1a0b}
+@media(prefers-reduced-motion:reduce){.toast,.ring circle{transition:none!important}}
+@media(max-width:420px){.hero{grid-template-columns:120px minmax(0,1fr);gap:14px}.ring{width:120px;height:120px}.ring .c b{font-size:32px}.pstat{font-size:22px}.datenav b{min-width:80px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="thali" aria-hidden="true"></span>Thali Log</div>
+  <div class="datenav"><button class="icon" id="d-prev" type="button" aria-label="Previous day">‹</button><b id="d-label">Today</b><button class="icon" id="d-next" type="button" aria-label="Next day">›</button></div>
+</div></header>
+
+<main class="wrap">
+  <section id="t-day">
+    <div class="card">
+      <div class="hero">
+        <div class="ring" id="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#2a2d32" stroke-width="12"/><circle id="ring-arc" cx="60" cy="60" r="52" fill="none" stroke="var(--pro)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 999" style="transition:stroke-dasharray .5s"/></svg><div class="c"><b id="r-val">0</b><small id="r-of">of 0 g protein</small></div></div>
+        <div><p class="pstat" id="p-stat">Loading…</p><p class="psub" id="p-sub"></p>
+          <div class="bars" id="bars"></div></div>
+      </div>
+    </div>
+    <div class="card next" id="next"></div>
+    <div id="meals"></div>
+    <p class="note" id="mode" style="text-align:center;margin-top:18px"></p>
+  </section>
+
+  <section id="t-pics" hidden>
+    <h1>Plate photos</h1>
+    <p class="muted" style="margin:4px 0 0">Snap your food and Claude names each item, estimates its weight in grams, and works out protein and calories.</p>
+    <button class="bigsnap" id="pics-snap" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Snap your plate</button>
+    <p class="note">Tips: shoot from above in good light with the whole plate in frame. A spoon or your hand beside the plate helps judge size.</p>
+    <div id="pics"></div>
+  </section>
+
+  <section id="t-hist" hidden>
+    <h1>History</h1>
+    <p class="muted" style="margin:4px 0 0">Your last 14 days against your protein goal.</p>
+    <div class="tiles" id="h-tiles"></div>
+    <div class="card"><div id="h-rows"></div></div>
+  </section>
+
+  <section id="t-set" hidden>
+    <div class="intro" id="intro" hidden><b>Welcome to Thali Log.</b> Set your body details once and I'll work out your daily protein, calorie and fibre targets.</div>
+    <h1>Your targets</h1>
+    <div class="card" style="margin-top:12px">
+      <div class="targets" id="tg-out"></div>
+      <p class="note" id="tg-why"></p>
+    </div>
+    <form class="form card" id="setform" style="margin-top:14px">
+      <div class="two"><div class="field"><label for="s-w">Weight (kg)</label><input type="number" id="s-w" inputmode="decimal" min="30" max="250" step="0.1"></div>
+        <div class="field"><label for="s-h">Height (cm)</label><input type="number" id="s-h" inputmode="numeric" min="120" max="230"></div></div>
+      <div class="two"><div class="field"><label for="s-age">Age</label><input type="number" id="s-age" inputmode="numeric" min="13" max="90"></div>
+        <div class="field"><label for="s-sex">Sex</label><select id="s-sex"><option value="m">Male</option><option value="f">Female</option></select></div></div>
+      <div class="field"><label for="s-goal">Goal</label><select id="s-goal"><option value="gain">Build muscle (small surplus)</option><option value="keep">Maintain weight, recomp</option><option value="lose">Lose fat, keep muscle</option></select></div>
+      <div class="field"><label for="s-act">Activity</label><select id="s-act"><option value="sed">Desk job, little walking</option><option value="light">Lift 2–3 days a week</option><option value="mod">Lift 4–5 days a week</option><option value="high">Lift 6 days or physical job</option></select></div>
+      <div class="field"><label for="s-pk">Protein per kg of body weight</label><select id="s-pk"><option value="">Recommended for my goal</option><option>1.2</option><option>1.4</option><option>1.6</option><option>1.8</option><option>2.0</option><option>2.2</option></select></div>
+      <div class="two"><div class="field"><label for="s-home">Food at home</label><select id="s-home"><option value="v">Vegetarian only</option><option value="ve">Vegetarian + eggs</option><option value="ven">Anything</option></select></div>
+        <div class="field"><label for="s-out">When eating out</label><select id="s-out"><option value="v">Vegetarian only</option><option value="ve">Vegetarian + eggs</option><option value="ven">Eggs, chicken, fish too</option></select></div></div>
+      <label class="chk"><input type="checkbox" id="s-whey"><span>Suggest protein powder when protein is low<small class="muted" style="display:block;font-size:13px">Off by default: India's ICMR-NIN 2024 guidelines advise getting protein from food first.</small></span></label>
+      <button class="btn primary wide" type="submit">Save targets</button>
+    </form>
+  </section>
+</main>
+
+<div class="fabs" id="fabs"><button class="cam" id="cam" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Snap plate</button><button class="fab" id="fab" type="button">+ Add food</button></div>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+  <button class="tab on" data-tab="day" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Today</button>
+  <button class="tab" data-tab="pics" type="button"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photos</button>
+  <button class="tab" data-tab="hist" type="button"><svg viewBox="0 0 24 24"><path d="M5 19V9M10 19V5M15 19v-7M20 19v-4"/></svg>History</button>
+  <button class="tab" data-tab="set" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>Targets</button>
+</div></nav>
+
+<div id="add" class="sheet" hidden>
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="a-title">
+    <div class="sheet-top"><h2 id="a-title">Add to</h2><select id="a-meal" aria-label="Meal"></select><button class="btn small ghost" id="a-close" type="button">Close</button></div>
+    <div class="seg" role="tablist"><button type="button" data-mode="search" class="on">Search</button><button type="button" data-mode="text">Describe</button><button type="button" data-mode="photo">Photo</button></div>
+    <div class="body">
+      <div id="m-search">
+        <input type="search" id="a-q" placeholder="Search: roti, dal, paneer, idli…" autocomplete="off" aria-label="Search foods">
+        <div class="chips" id="a-cats"></div>
+        <div id="a-list"></div>
+      </div>
+      <div id="m-text" hidden>
+        <label class="lbl" for="a-text">What did you eat?</label>
+        <textarea id="a-text" placeholder="e.g. 3 roti, 1 katori dal, bhindi sabzi, 1 glass milk"></textarea>
+        <button class="btn primary wide" id="a-est" type="button" style="margin-top:10px">Work out nutrition</button>
+        <p class="status" id="a-tstat"></p>
+      </div>
+      <div id="m-photo" hidden>
+        <label class="photo" for="a-file" id="a-drop"><span>Take or choose a photo of your plate</span></label>
+        <p class="note">Claude will name each food and estimate its weight in grams. Shoot from above with the whole plate in frame.</p>
+        <input type="file" id="a-file" accept="image/*" class="vh">
+        <input type="text" id="a-hint" placeholder="Optional: e.g. ate half the rice, 2 roti hidden" autocomplete="off" aria-label="Note about the photo" style="margin-top:10px">
+        <button class="btn primary wide" id="a-scan" type="button" style="margin-top:10px" disabled>Identify food and weight</button>
+        <p class="status" id="a-pstat"></p>
+      </div>
+      <div class="basket" id="basket" hidden></div>
+    </div>
+    <div style="padding-top:10px"><button class="btn primary wide" id="a-save" type="button" disabled>Add to log</button></div>
+  </div>
+</div>
+
+<div id="edit" class="sheet" hidden>
+  <div class="sheet-in short" role="dialog" aria-modal="true" aria-labelledby="e-title">
+    <div class="sheet-top"><h2 id="e-title">Edit</h2><button class="btn small ghost" id="e-close" type="button">Close</button></div>
+    <p class="muted" id="e-unit" style="margin:4px 0 12px"></p>
+    <div class="two"><div class="field"><span class="lbl">Servings</span><div class="step"><button type="button" id="e-minus" aria-label="Less">−</button><span id="e-q">1</span><button type="button" id="e-plus" aria-label="More">+</button></div></div>
+      <div class="field"><label for="e-meal">Meal</label><select id="e-meal"></select></div></div>
+    <p class="status" id="e-nut"></p>
+    <div class="row" style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost" id="e-del" type="button">Delete</button><span style="flex:1"></span><button class="btn primary" id="e-save" type="button">Save</button></div>
+  </div>
+</div>
+
+<div id="pic" class="sheet" hidden>
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="pc-title">
+    <div class="sheet-top"><h2 id="pc-title">Photo</h2><button class="btn small ghost" id="pc-close" type="button">Close</button></div>
+    <div class="body" id="pc-body"></div>
+    <div style="padding-top:10px;display:flex"><button class="btn ghost" id="pc-del" type="button">Delete photo</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="foods.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
